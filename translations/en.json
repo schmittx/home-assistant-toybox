@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Toybox",
+        "description": "Enter your make.toys account credentials.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to make.toys. Check your internet connection.",
+      "invalid_auth": "Invalid email or password.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Toybox account is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "all": {
+        "state": {
+          "alpha_4": "Alpha 4",
+          "cancelled": "Cancelled",
+          "cancelling": "Cancelling",
+          "completed": "Completed",
+          "error": "Error",
+          "heating": "Heating",
+          "idle": "Idle",
+          "paused": "Paused",
+          "printing": "Printing",
+          "unknown": "Unknown"
+        }
+      }
+    }
+  }
+}

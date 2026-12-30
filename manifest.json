@@ -1,0 +1,13 @@
+{
+  "domain": "toybox",
+  "name": "Toybox",
+  "codeowners": ["@schmittx"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/schmittx/home-assistant-toybox",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/schmittx/home-assistant-toybox/issues",
+  "loggers": ["custom_components.toybox"],
+  "requirements": ["toybox-3d-api>=0.2.1"],
+  "version": "1.0.0"
+}

@@ -1,5 +1,6 @@
 {
-  "name": "ToyBox 3D Printer",
-  "render_readme": true,
-  "domains": ["sensor", "binary_sensor"]
+    "name": "Toybox",
+    "content_in_root": true,
+    "homeassistant": "2026.12.0",
+    "render_readme": true
 }

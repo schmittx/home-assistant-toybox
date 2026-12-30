@@ -1,47 +1,57 @@
-"""Config flow for ToyBox 3D Printer integration."""
-from __future__ import annotations
+"""Adds config flow for the Toybox integration."""
 
 import logging
+from typing import override
 
-import voluptuous as vol
+import probatio
+from toybox_api import (
+    AuthenticationError,
+    ConnectionError as ToyboxConnectionError,
+    ToyBoxClient as ToyboxClient,
+)
+
 from homeassistant import config_entries
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
-from .const import CONF_EMAIL, CONF_PASSWORD, DOMAIN
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def validate_input(hass: HomeAssistant, data: dict) -> dict:
     """Validate the user input by attempting to authenticate."""
-    from toybox_api import ToyBoxClient, AuthenticationError, ConnectionError as ToyBoxConnectionError
-
-    client = ToyBoxClient()
+    client = ToyboxClient()
     try:
         await client.connect()
         await client.authenticate(data[CONF_EMAIL], data[CONF_PASSWORD])
-        return {"title": f"ToyBox ({data[CONF_EMAIL]})"}
-    except AuthenticationError as err:
-        raise InvalidAuth from err
-    except ToyBoxConnectionError as err:
-        raise CannotConnect from err
-    except Exception as err:
+        return {"title": f"Toybox ({data[CONF_EMAIL]})"}
+    except AuthenticationError as error:
+        raise InvalidAuth from error
+    except ToyboxConnectionError as error:
+        raise CannotConnect from error
+    except Exception as error:
         _LOGGER.exception("Unexpected error during validation")
-        raise CannotConnect from err
+        raise CannotConnect from error
     finally:
         await client.close()
 
 
-class ToyBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for ToyBox."""
+class ToyboxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for Toybox."""
 
     VERSION = 1
 
+    @override
     async def async_step_user(
         self, user_input: dict | None = None
-    ) -> FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
 
@@ -66,10 +76,18 @@ class ToyBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(CONF_EMAIL): str,
-                    vol.Required(CONF_PASSWORD): str,
+                    probatio.Required(CONF_EMAIL): TextSelector(
+                        TextSelectorConfig(
+                            type=TextSelectorType.EMAIL,
+                        )
+                    ),
+                    probatio.Required(CONF_PASSWORD): TextSelector(
+                        TextSelectorConfig(
+                            type=TextSelectorType.PASSWORD,
+                        )
+                    ),
                 }
             ),
             errors=errors,
